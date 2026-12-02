@@ -160,11 +160,11 @@ def fineweb_reading(model, args) -> dict | None:
 
 
 def print_table(result: dict, heldout: dict | None, fineweb: dict | None, limit: int | None) -> None:
-    """Ours beside the gate (GPT-2-small) and the neighbour (SmolLM2-135M)."""
+    """Ours beside the alarm line (GPT-2-small) and SmolLM2-135M, our size with ~200x the data."""
     ref_acc, ref_ppl = GPT2_SMALL_REFERENCE["lambada_acc"], GPT2_SMALL_REFERENCE["lambada_ppl"]
     nb_acc, nb_ppl = SMOLLM2_135M_REFERENCE["lambada_acc"], SMOLLM2_135M_REFERENCE["lambada_ppl"]
     print()
-    print(f"{'metric':<28} {'ours':>10} {'GPT-2 (gate)':>13} {'SmolLM2 (nbr)':>14}   verdict")
+    print(f"{'metric':<28} {'ours':>10} {'GPT-2 (alarm)':>13} {'SmolLM2 (nbr)':>14}   verdict")
     print(f"{'LAMBADA last-word acc':<28} {result['lambada_acc']:>10.4f} {ref_acc:>13.4f} {nb_acc:>14.4f}   "
           f"{'meets the bar ✅' if result['lambada_acc'] >= ref_acc else 'below the bar'}")
     print(f"{'LAMBADA ppl':<28} {result['lambada_ppl']:>10.2f} {ref_ppl:>13.2f} {nb_ppl:>14.2f}   "

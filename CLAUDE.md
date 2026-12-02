@@ -86,17 +86,22 @@ how its apparatus gets cleaned up. The procedure is the `experiment` skill.
 
 **The base-model bar.** At ~138M params "useful" is unreachable; a base that is locally
 fluent and globally lost is undertrained until proven otherwise, and a run that died
-early licenses no conclusion. Two numbers on one yardstick (`instruments/yardstick/`,
-exact match to lm-eval-harness), LAMBADA accuracy / ppl:
-- **The gate — GPT-2-small, 0.3256 / 40.06**: what our size reaches on our budget. The
-  base spec (`experiments/base/specs/001-plain-base.toml`) keeps at or above it; more
-  than 0.05 below means a bug in data, LR, tokenizer or eval, fixed before any
-  architecture work.
-- **The neighbour — SmolLM2-135M, 0.4289 / 19.26**: our size with ~200× our data. The
-  distance to it is the token axis, not a defect.
+early licenses no conclusion. The bar is GPT-2-small's *quality* at our size, not what
+GPT-2 was: an autocomplete for narrative prose. We want a model that works things out,
+not a library.
+- **The alarm — LAMBADA** accuracy / ppl (`instruments/yardstick/`, exact match to
+  lm-eval-harness): GPT-2-small 0.3256 / 40.06; SmolLM2-135M, our size with ~200× our
+  data, 0.4289 / 19.26. More than 0.05 below GPT-2-small rings it: look for a bug in
+  data, LR, tokenizer or eval. A finding that explains the miss silences it, or the
+  owner does, by name, in the ROADMAP's status. The distance to SmolLM2 is the token
+  axis, not a defect.
+- **The judge — the quality panel** (#638): held-out CE per bucket, ARC-Easy / PIQA /
+  HellaSwag beside the same two models, and the Python pass rate
+  (`instruments/python_world.py`), the number we steer by. Its reference numbers land
+  with #638; until then a base is read on the alarm and its held-out CE.
 
-Until a vanilla model trained to completion clears the gate, no architecture ablation
-is interpretable. A miss below the gate is a bug; a miss below the neighbour is budget.
+No architecture ablation is interpretable against a base that was not trained to
+completion, or whose alarm still rings.
 
 ## Weights, cards and storage
 

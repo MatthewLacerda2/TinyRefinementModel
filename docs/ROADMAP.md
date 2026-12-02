@@ -1,14 +1,26 @@
-# Roadmap — from a finished plain base run onward
+# Roadmap — after two finished base runs
 
-Status (2026-09-19): depth recurrence is retired
-(`docs/findings/2026-09-12-depth-recurrence-is-suppressed-not-exploited.md`) and the live
-model is the **plain transformer** (`MODEL_ARCH=plain`, 9 × 960, ~148M). The recipe it
-trains with was measured this month by real-model matched pairs: AdamW's peak LR moved
-from 1e-4 to 6e-4, and **Muon** beat even that by 1.32x in tokens with 380 MiB less memory
-(`docs/findings/2026-09-18-muon-holds-1-32x-over-adamw-at-its-best-lr.md` and the chain it
-links). What this project has never had is a **plain base model trained to completion** —
-the thing every later change is compared against. That run is the next milestone, and
-everything below is ordered around it.
+Status (2026-12-01): the model is the **plain transformer** (`trm/model/plain.py`; 8 × 960,
+Muon, WSD as run 002 trained it). Depth recurrence is retired
+(`docs/findings/2026-09-12-depth-recurrence-is-suppressed-not-exploited.md`). Two base
+runs have trained to their budget:
+
+| run | tokens | LAMBADA acc / ppl | record |
+|---|---|---|---|
+| 001 | 5.0B | 0.2036 / 301 | `docs/findings/2026-09-28-the-first-finished-base-model-misses-lambada-by-its-mix.md` |
+| 002 | 7.5B | 0.2668 / 101.3 | `docs/findings/2026-11-17-the-smol-mix-base-reaches-0267-on-lambada-and-still-misses-the-gate.md`, card `docs/registry/run_20261107_011942.md` |
+| GPT-2-small | — | 0.3256 / 40.06 | the alarm line (`CLAUDE.md`, "The base-model bar") |
+
+Both were registered against LAMBADA and both verdicts (KILL) stand as registered. 002 is
+the best base model here and the control for the next research line.
+
+**002's alarm is silenced by the owner (2026-12-01).** It scored 0.059 below GPT-2-small.
+The miss is read as budget and kind of text, not a bug: the registered prediction (0.26)
+was right, open-web loss is 0.09 nats from GPT-2's, and LAMBADA is fiction where no bucket
+of the corpus is. The finding says this evidence hints and does not prove; the quality
+panel (#638) is what replaces the reading. The same day the bar itself changed: the owner
+wants GPT-2's level of quality, not GPT-2's kind of model, so LAMBADA became the alarm
+and the panel the judge.
 
 ## How this is tracked
 
@@ -19,58 +31,53 @@ the idle card goes to `gpu` items, the base-run gate) live in `CLAUDE.md`, and
 first the repository (readable, lean, guarded by automation, rules that leave Claude no
 ambiguity), then the tools (to code, research, investigate, and log), then the model.
 
-## Stage 1 — before the base run (the `base-gate` label)
+## The order from here (agreed with the owner, 2026-12-01)
 
-Everything that can be judged now **and only pays if the run has it** lands first
-(`.claude/skills/training-runs`, "Before a base run"). `gh issue list --label base-gate` is the
-checklist; it has to be empty, or its leftovers waived by the owner by name. Grouped:
+The card runs one job at a time, so the order is the plan. Each step says why it sits
+where it does; when a reason stops holding, the order changes here, in a PR.
 
-- **Correctness of what the model learns.** Model and trainer bugs whose fix changes the
-  weights — the document separator masked as pad is the big one.
-- **Telemetry.** Every quantity the run should log: per-block activations and residual
-  scale, per-source gradient norms, the f16 margins, the optimizer's own knobs. A log
-  the run did not write cannot be recovered from its checkpoints.
-- **Speed and memory.** Every training-path optimization: freed memory decides the
-  shape (a layer, batch 2, a longer window), speed decides how many tokens the run's
-  days buy.
-- **The recipe.** Adopt the measured recipe as the default; decide the shape (8 layers +
-  batch 2, 9 layers — a 1024 window does not fit, #385); decide how the run anneals and
-  stops (WSD, to the owner's rule: a val-CE target or 10 days, whichever first — the
-  "< 3.6" first named came from the champion's 4-row probe, which the 64-row probe does
-  not reproduce (#184), so the number is re-stated on the new probe before launch, or
-  the stop is #386's rule: two consecutive decay branches within the noise); and check that the winning
-  recipe still wins on the mixture the long run actually ends on (65% code and math),
-  since every recipe pair so far trained on the start of the ramp.
-- **Surviving the week.** The run comes back by itself after a power cut; milestones
-  do not fill the disk.
+1. **Measure 002.** Tools: they change nothing about the model. The owner starts this
+   step when other priorities clear (said 2026-12-01).
+   - **#637, the tokens-to-loss curve**: a short decay on a copy of each of 002's
+     snapshots, each endpoint scored (about 2–3 card-days). It leads because the
+     accordion's first question is "002's quality with fewer tokens": if 002 itself could
+     have stopped early, growth would win for free, so the control has to be the curve,
+     not one endpoint. It also sets the token budget of every later run.
+   - **#638, the quality panel**, on GPT-2-small, SmolLM2-135M, 001 and 002. Its Python
+     pass rate says whether RL can start from this base and how much code the corpus
+     needs (#441). Its numbers become the bar's reference numbers.
+2. **The accordion line** (#620): grow the model, then prune it — #621 → #622 → #623 →
+   #624. It is the one item that gets more expensive by waiting: its control is 002
+   (227 h of card, already paid), and that control holds only while recipe and data stay
+   as 002 ran them. New data or a training-path change first would cost another base run
+   just to have a control. The fairness rules are in #620.
+3. **The dataset, then base run 003.** The CPU lane works on it beside steps 1–2, since
+   it touches no arm: file filters (#639), filtered off-the-shelf buckets (#434), a
+   fiction source. On the card after the accordion: short branch-and-decay pairs choose
+   the diet (#544). Then one base run with the best data, and with growth if step 2
+   earned it. The owner launches it.
+4. **RL post-training** (#29), from run 003: the model learns to code by coding, against
+   tests, with no model judging the answer. The *loop* waits for a base with something to
+   elicit; the *world* does not — the task generator, the sandbox and the pass@k readout
+   exist (`trm/rl/`, `instruments/python_world.py`). The loop's first question, at what
+   share of code pretraining the initial pass rate leaves the floor (#441), is read in
+   step 1.
+5. **Optimization is not a stage.** Training-path work lands only under #620's rules
+   (bit-identical on the card, or behind an off-by-default flag). The one item on a
+   critical path is #636: rollouts dominate RL compute, and KV-cached generation is only
+   1.4× the window path today. It is inference-only, so it touches no arm.
 
-Measured on the card as matched pairs, each run under 24h and as many as a question
-needs (the standing permission). On LAMBADA, **GPT-2-small** is the gate the base spec
-judges against (what our size reaches on our budget) and **SmolLM2-135M** is the neighbour
-(what it reaches with ~200× the data) — `CLAUDE.md`, "The base-model bar".
+**Not placed yet**, the owner places them: extending the context (#435, train short then a
+brief phase at a longer window) and SFT into a chat model (#436).
 
-## Stage 2 — the base run
+## Before any base run (the `base-gate` label)
 
-Launched through `make launch` against `experiments/base/specs/001-plain-base.toml`, once
-the spec names the recipe Stage 1 chose. The owner authorizes it; nothing else about it
-waits on a person. The CPU lane stays busy meanwhile with whatever does not gate it.
-
-## Stage 3 — after the champion
-
-A finished plain model gets a model card and becomes the champion; from then on an idea
-is a short pair against its recipe, or a warm-start from its weights, never another base
-run. First: tombstone the depth line and its apparatus (the refiner and reasoner stay
-selectable only until then); extend the context (train short, then a brief phase at a
-longer window); then the work that needs a capable base — inference speed, SFT, RL.
-
-## Far future
-- **RL post-training** — #29: the model learns to code by coding, against tests, with
-  no model judging the answer. The *loop* waits for a base with something to elicit;
-  the *world* does not — the task generator, sandbox verifier and pass@k readout (#440)
-  are CPU-lane tools, and the first question the loop needs, at what share of code
-  pretraining the initial pass rate leaves the floor (#441), is a pair against the
-  champion. Rollouts dominate RL compute, so the KV cache (#153 / PR #302) sits on
-  this line's critical path.
+What lands before a launch, and why, is in `.claude/skills/training-runs`, "Before a base
+run": fixes that change the weights, telemetry (a log the run did not write cannot be
+recovered from its checkpoints), speed and memory, the recipe, surviving a power cut.
+`gh issue list --label base-gate` is the checklist; it has to be empty, or its leftovers
+waived by the owner by name. The run goes through `make launch` against its spec in
+`experiments/base/specs/`, and the owner authorizes it.
 
 ## Explicitly NOT planned
 - bf16 *compute*: no tensor-core bf16 on Turing — f16 compute policy stands.

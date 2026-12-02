@@ -78,9 +78,9 @@ change merges only when it clears every one that applies:
   run, the threshold that keeps or drops the idea (phrased against the noise
   floor). The loop cannot move the goalpost after seeing the number — the
   criterion is read from the issue, not re-decided.
-- **Strong baseline.** No architecture verdict is read against a base that hasn't
-  itself been trained properly (the base-model bar). Until v1 hits ~GPT-2-small,
-  ablations are "stirring the mush" and are not merge-worthy claims.
+- **Strong baseline.** No architecture verdict is read against a base that wasn't
+  trained to completion, or whose LAMBADA alarm still rings (the base-model bar in
+  `CLAUDE.md`). Until then ablations are "stirring the mush", not merge-worthy claims.
 - **Every result recorded.** Win or lose, the run emits a `findings/` entry. A
   recorded negative is the moat against re-trying a dead end.
 
