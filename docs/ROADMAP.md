@@ -14,8 +14,9 @@ runs have trained to their budget:
 Both were registered against LAMBADA and both verdicts (KILL) stand as registered. 002 is
 the best base model here and the control for the next research line.
 
-**002's alarm is silenced by the owner (2026-12-01).** It scored 0.059 below GPT-2-small.
-The miss is read as budget and kind of text, not a bug: the registered prediction (0.26)
+**002's alarm does not hold the next line (the owner, 2026-12-01).** It scored 0.059
+below GPT-2-small. The owner agreed to read the miss as budget and kind of text, not a
+bug, and that the rule should change: the registered prediction (0.26)
 was right, open-web loss is 0.09 nats from GPT-2's, and LAMBADA is fiction where no bucket
 of the corpus is. The finding says this evidence hints and does not prove; the quality
 panel (#638) is what replaces the reading. The same day the bar itself changed: the owner
@@ -36,16 +37,16 @@ ambiguity), then the tools (to code, research, investigate, and log), then the m
 The card runs one job at a time, so the order is the plan. Each step says why it sits
 where it does; when a reason stops holding, the order changes here, in a PR.
 
-1. **Measure 002.** Tools: they change nothing about the model. The owner starts this
-   step when other priorities clear (said 2026-12-01).
+1. **Measure 002.** Tools: they change nothing about the model.
    - **#637, the tokens-to-loss curve**: a short decay on a copy of each of 002's
      snapshots, each endpoint scored (about 2–3 card-days). It leads because the
      accordion's first question is "002's quality with fewer tokens": if 002 itself could
      have stopped early, growth would win for free, so the control has to be the curve,
-     not one endpoint. It also sets the token budget of every later run.
+     not one endpoint. It also sets the token budget of every later run. **Its decays
+     wait for the owner's go** (2026-12-01: other priorities first; recorded on #637).
    - **#638, the quality panel**, on GPT-2-small, SmolLM2-135M, 001 and 002. Its Python
-     pass rate says whether RL can start from this base and how much code the corpus
-     needs (#441). Its numbers become the bar's reference numbers.
+     pass rate says whether 002 is off the floor at all. Its numbers become the bar's
+     reference numbers.
 2. **The accordion line** (#620): grow the model, then prune it — #621 → #622 → #623 →
    #624. It is the one item that gets more expensive by waiting: its control is 002
    (227 h of card, already paid), and that control holds only while recipe and data stay
@@ -60,8 +61,8 @@ where it does; when a reason stops holding, the order changes here, in a PR.
    tests, with no model judging the answer. The *loop* waits for a base with something to
    elicit; the *world* does not — the task generator, the sandbox and the pass@k readout
    exist (`trm/rl/`, `instruments/python_world.py`). The loop's first question, at what
-   share of code pretraining the initial pass rate leaves the floor (#441), is read in
-   step 1.
+   share of code pretraining the initial pass rate leaves the floor (#441), is a matched
+   pair of its own; step 1's panel only says where 002 stands.
 5. **Optimization is not a stage.** Training-path work lands only under #620's rules
    (bit-identical on the card, or behind an off-by-default flag). The one item on a
    critical path is #636: rollouts dominate RL compute, and KV-cached generation is only
@@ -72,9 +73,10 @@ brief phase at a longer window) and SFT into a chat model (#436).
 
 ## Before any base run (the `base-gate` label)
 
-What lands before a launch, and why, is in `.claude/skills/training-runs`, "Before a base
-run": fixes that change the weights, telemetry (a log the run did not write cannot be
-recovered from its checkpoints), speed and memory, the recipe, surviving a power cut.
+The test for what must land before a launch is in `.claude/skills/training-runs`, "Before
+a base run". In practice it has been: fixes that change the weights, telemetry (a log the
+run did not write cannot be recovered from its checkpoints), speed and memory, the
+recipe, surviving a power cut.
 `gh issue list --label base-gate` is the checklist; it has to be empty, or its leftovers
 waived by the owner by name. The run goes through `make launch` against its spec in
 `experiments/base/specs/`, and the owner authorizes it.
@@ -93,8 +95,8 @@ waived by the owner by name. The run goes through `make launch` against its spec
   attention), LatentMoE**: not killed, *scale-conditional*. Each pays only where
   sequence length dominates compute or KV-cache bytes are the constraint. At
   MAX_SEQ_LEN 512 attention is ~8% of block FLOPs (#291, which killed chunked
-  attention for exactly this reason), generation has no KV cache to shrink yet
-  (#153), and MoE at 138M dense params on 6 GB is not a trade that exists. Revisit
+  attention for exactly this reason), the KV cache generation now has (#153) is small at
+  this window, and MoE at 138M dense params on 6 GB is not a trade that exists. Revisit
   if the context widens (#435) or the champion is ever served. **NoPE**, from the
   same Kimi K3 list, is scale-free and is filed as an idea (#444) rather than
   ruled out here.

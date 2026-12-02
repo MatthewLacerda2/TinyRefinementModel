@@ -92,9 +92,10 @@ not a library.
 - **The alarm — LAMBADA** accuracy / ppl (`instruments/yardstick/`, exact match to
   lm-eval-harness): GPT-2-small 0.3256 / 40.06; SmolLM2-135M, our size with ~200× our
   data, 0.4289 / 19.26. More than 0.05 below GPT-2-small rings it: look for a bug in
-  data, LR, tokenizer or eval. A finding that explains the miss silences it, or the
-  owner does, by name, in the ROADMAP's status. The distance to SmolLM2 is the token
-  axis, not a defect.
+  data, LR, tokenizer or eval. Only the owner silences it, by name, in the ROADMAP's
+  status: a finding's explanation is a hypothesis until a pair tests it (001's "it is
+  the mix" recovered 0.034 of 0.122, #489). The distance to SmolLM2 is the token axis,
+  not a defect.
 - **The judge — the quality panel** (#638): held-out CE per bucket, ARC-Easy / PIQA /
   HellaSwag beside the same two models, and the Python pass rate
   (`instruments/python_world.py`), the number we steer by. Its reference numbers land

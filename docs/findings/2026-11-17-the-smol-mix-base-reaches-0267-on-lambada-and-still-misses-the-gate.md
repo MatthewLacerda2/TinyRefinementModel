@@ -54,6 +54,10 @@ Run 002 is the best base model here and it still fails the gate by the spec's ma
 by the base-model bar the next place to look is still data, learning rate, tokenizer or
 eval, before any architecture verdict is read off this base.
 
+*Added 2026-12-01:* the bar changed after this entry. LAMBADA is now the alarm, and the
+owner decided this miss does not hold the next line (`docs/ROADMAP.md`, status). The
+evidence below is unchanged: it hints at kind of text and proves nothing.
+
 001 → 002 is a comparison of two differently-built runs: it shows the size of the move
 (+0.063 accuracy, a third of the perplexity, the open-web gap to GPT-2 down from 0.48 to
 0.09 nats) and names none of the changes as its cause.
