@@ -1,6 +1,6 @@
 """The one-command GPT-2-small yardstick run (#48).
 
-Point it at a checkpoint and it answers the base-model-bar question in one
+Point it at a checkpoint and it reads the base-model bar's alarm in one
 glance: LAMBADA last-word accuracy + LAMBADA perplexity next to the GPT-2-small
 reference, plus held-out perplexity on our own corpus — and a JSON row shaped
 for the model card (docs/registry/MODEL_CARD_TEMPLATE.md).
@@ -12,7 +12,7 @@ Reading the result honestly (the caveat lives in issue #48): our corpus is
 fineweb-edu / code / math, not general web/narrative like WebText — LAMBADA is
 narrative last-word prediction, so it may run harder for our model than for
 GPT-2 at equal capability. The held-out ppl on our own distribution is printed
-alongside so the two readings can be separated: missing the LAMBADA bar with a
+alongside so the two readings can be separated: missing GPT-2-small on LAMBADA with a
 healthy own-distribution ppl says "distribution gap", missing both says "the
 model is undertrained (or the pipeline is broken)".
 
@@ -50,7 +50,7 @@ from trm.settings import CONFIG
 
 # What each headline number is, and how it was obtained (#175): measured | sampled | estimated | cumulative.
 REPORTS = {
-    "LAMBADA acc, ppl": ("measured", "the full LAMBADA test set; with --limit it is a subsample and not the bar"),
+    "LAMBADA acc, ppl": ("measured", "the full LAMBADA test set; with --limit it is a subsample, not the full reading"),
     "held-out ppl": ("sampled", "a fixed slice of held-out rows from our corpus"),
     "FineWeb val CE": ("sampled", "the first --fineweb-tokens of the speedrun's FineWeb val shard at our window; "
                                   "the reference reads 10,485,760 of them at 1,024"),
@@ -160,15 +160,15 @@ def fineweb_reading(model, args) -> dict | None:
 
 
 def print_table(result: dict, heldout: dict | None, fineweb: dict | None, limit: int | None) -> None:
-    """Ours beside the gate (GPT-2-small) and the neighbour (SmolLM2-135M)."""
+    """Ours beside the alarm line (GPT-2-small) and SmolLM2-135M, our size with ~200x the data."""
     ref_acc, ref_ppl = GPT2_SMALL_REFERENCE["lambada_acc"], GPT2_SMALL_REFERENCE["lambada_ppl"]
     nb_acc, nb_ppl = SMOLLM2_135M_REFERENCE["lambada_acc"], SMOLLM2_135M_REFERENCE["lambada_ppl"]
     print()
-    print(f"{'metric':<28} {'ours':>10} {'GPT-2 (gate)':>13} {'SmolLM2 (nbr)':>14}   verdict")
+    print(f"{'metric':<28} {'ours':>10} {'GPT-2 (alarm)':>13} {'SmolLM2 (nbr)':>14}   verdict")
     print(f"{'LAMBADA last-word acc':<28} {result['lambada_acc']:>10.4f} {ref_acc:>13.4f} {nb_acc:>14.4f}   "
-          f"{'meets the bar ✅' if result['lambada_acc'] >= ref_acc else 'below the bar'}")
+          f"{'at or above GPT-2 ✅' if result['lambada_acc'] >= ref_acc else 'below GPT-2'}")
     print(f"{'LAMBADA ppl':<28} {result['lambada_ppl']:>10.2f} {ref_ppl:>13.2f} {nb_ppl:>14.2f}   "
-          f"{'meets the bar ✅' if result['lambada_ppl'] <= ref_ppl else 'below the bar'}")
+          f"{'at or above GPT-2 ✅' if result['lambada_ppl'] <= ref_ppl else 'below GPT-2'}")
     if heldout:
         print(f"{'held-out ppl (our corpus)':<28} {heldout['ppl']:>10.2f} {'—':>12}   "
               f"(val CE {heldout['val_ce']:.4f}; internal track, no external reference)")
@@ -178,7 +178,7 @@ def print_table(result: dict, heldout: dict | None, fineweb: dict | None, limit:
               f"(GPT-2 measured at this {fineweb['window']}-token window; the speedrun's target is "
               f"{fineweb_val.REFERENCE['val_ce']} at 1,024)")
     if limit:
-        print(f"⚠️ --limit {limit}: a smoke reading, not the bar.")
+        print(f"⚠️ --limit {limit}: a smoke reading, not the full set.")
 
 
 def write_row(args, step, result: dict, heldout: dict | None, fineweb: dict | None) -> None:

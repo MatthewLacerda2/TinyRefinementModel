@@ -1,7 +1,7 @@
 """The GPT-2-small yardstick, as a library (#48).
 
-The base-model bar (CLAUDE.md) asks one question of a finished base run: does it
-match GPT-2-small on a standard external metric? This module is the measuring
+The base-model bar's alarm (CLAUDE.md): is a finished base run within 0.05 of
+GPT-2-small on a standard external metric? This module is the measuring
 instrument — LAMBADA last-word prediction, scored two ways from one pass:
 
   - **accuracy**: greedy (argmax) prediction of every token of the final word,
@@ -54,12 +54,12 @@ GPT2_SMALL_REFERENCE = {
     "source": "calibrated in-repo on HF gpt2 (124M), 2026-07-04; exact match to lm-eval-harness lambada_openai",
 }
 
-# The neighbour (CLAUDE.md, "The base-model bar"): what our size reaches with ~200x our
-# data. SmolLM2-135M (HuggingFaceTB, ~2T tokens, WSD) scored by THIS instrument through
+# The second reference line (CLAUDE.md, "The base-model bar"): what our size reaches
+# with ~200x our data. SmolLM2-135M (HuggingFaceTB, ~2T tokens, WSD) scored by THIS instrument through
 # instruments.yardstick.score_hf with its own tokenizer, full 5,153-example set, f32 on
 # the RTX 2060. The same run of score_hf reproduces GPT2_SMALL_REFERENCE exactly (acc
 # 0.3256 / ppl 40.06), which is what licenses the cross-tokenizer reading. GPT-2-small
-# is the gate; the distance to this one is the token axis, not a defect (#387).
+# is the alarm line; the distance to this one is the token axis, not a defect (#387).
 SMOLLM2_135M_REFERENCE = {
     "lambada_acc": 0.4289,
     "lambada_ppl": 19.26,

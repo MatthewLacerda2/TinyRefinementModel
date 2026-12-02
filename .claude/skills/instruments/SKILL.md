@@ -25,7 +25,7 @@ modules from the repo root with `venv/bin/python -m instruments.<name>`.
 **How good is a checkpoint?**
 | question | instrument |
 |---|---|
-| LAMBADA vs GPT-2-small (the gate) and SmolLM2 (the neighbour) | `yardstick.eval_yardstick [--checkpoint-path …]` |
+| LAMBADA, the base-model bar's alarm, vs GPT-2-small and SmolLM2 | `yardstick.eval_yardstick [--checkpoint-path …]` |
 | score any HF model on the same yardstick | `yardstick.score_hf --model …`; calibration: `yardstick.calibrate_gpt2` |
 | can it write Python (pass@k per difficulty) | `python_world --checkpoint-path … ` / `--reference` |
 | what it actually says on fixed prompts | `dump_transcripts` (card must be free for `--device gpu`) |
