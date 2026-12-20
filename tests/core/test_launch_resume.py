@@ -1,4 +1,4 @@
-"""A base run survives a power cut (#384): the launcher records the run, and
+"""A base run survives a reboot (#384): the launcher records the run, and
 `--resume` brings its supervisor back only when that is the right thing to do."""
 
 from trm.runtime import launch

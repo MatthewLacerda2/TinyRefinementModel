@@ -76,7 +76,7 @@ brief phase at a longer window) and SFT into a chat model (#436).
 The test for what must land before a launch is in `.claude/skills/training-runs`, "Before
 a base run". In practice it has been: fixes that change the weights, telemetry (a log the
 run did not write cannot be recovered from its checkpoints), speed and memory, the
-recipe, surviving a power cut.
+recipe, resuming after a reboot.
 `gh issue list --label base-gate` is the checklist; it has to be empty, or its leftovers
 waived by the owner by name. The run goes through `make launch` against its spec in
 `experiments/base/specs/`, and the owner authorizes it.

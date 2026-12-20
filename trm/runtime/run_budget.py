@@ -4,7 +4,7 @@
 first launch, where a human types the budget on the command line. It is wrong for a
 *resume*: there the environment is whatever the relaunching process happened to
 inherit, and when it carries no budget the schedule quietly falls back to
-`schedules.DEFAULT_DECAY_STEPS`. A mains power cut on the #157 base run is how we
+`schedules.DEFAULT_DECAY_STEPS`. A relaunch of the #157 base run after a reboot is how we
 learned it, and the supervisor's crash relaunch is unattended by definition (#197).
 
 The run has recorded the answer in its own `run_metadata.json` the whole time.

@@ -459,7 +459,7 @@ def preflight_fit(trainer_args=(), *, tokens_per_opt_step, command=None, timeout
         raise RuntimeError("the fit gate would launch the real trainer inside a test "
                            "(one did, for ten minutes): pass --skip-fit-gate or stub preflight_fit")
     started = time.time()
-    # A gate killed outright (SIGKILL, a power cut) cannot run its cleanup; the GPU
+    # A gate killed outright (SIGKILL, a reboot) cannot run its cleanup; the GPU
     # lock guarantees no other gate is live, so any earlier probe dir is garbage.
     for stale in workroot.glob(".fitgate_*"):
         shutil.rmtree(stale, ignore_errors=True)
