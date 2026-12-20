@@ -1,6 +1,6 @@
 """A resume must inherit its LR horizon from the run, not from the shell (#197).
 
-The bug these guard against was silent by construction: a power cut killed the #157
+The bug these guard against was silent by construction: a reboot killed the #157
 base run, the relaunch found no `TRAIN_TOKEN_BUDGET` in its environment, and the
 cosine fell back to a 15,000-step horizon for a run built with 30,518. Nothing
 raised. The only symptom would have been a learning rate at zero for the back half
@@ -75,7 +75,7 @@ def test_no_checkpoint_path_is_not_an_error():
 
 
 def test_corrupt_metadata_falls_back_instead_of_crashing(tmp_path):
-    """Half-written JSON (a power cut mid-write is exactly how we got here) must
+    """Half-written JSON (a writer killed mid-write) must
     not stop a run from starting."""
     run = tmp_path / "run_x"
     (run / "checkpoints").mkdir(parents=True)
@@ -115,7 +115,7 @@ def test_adoption_and_the_guard_agree_on_a_real_resume(tmp_path):
 
 def test_the_live_run_would_survive_its_own_relaunch(champion_run):
     """Against the #157 run's recorded metadata (tests/apparatus/fixtures). This is the
-    exact scenario the power cut produced, and the reason the issue exists."""
+    exact scenario the reboot produced, and the reason the issue exists."""
     run = str(champion_run)
     config = with_recorded_budget(UNSET, os.path.join(run, "checkpoints"))
     assert config.TRAIN_TOKEN_BUDGET == 4_000_000_000

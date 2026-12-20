@@ -56,7 +56,7 @@ noise; only a fired rule is news.
 **Proof of life** is decreasing CE plus a completed (non `-tmp`) checkpoint directory,
 not just finite loss.
 
-**After a power cut or reboot:** `make resume` (`trm-base-run-resume.service` does it
+**After a reboot:** `make resume` (`trm-base-run-resume.service` does it
 at boot, #384). The resumed trainer continues from its newest checkpoint, its data
 position restored exactly (#424).
 

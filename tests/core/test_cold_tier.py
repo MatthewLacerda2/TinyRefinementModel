@@ -108,7 +108,7 @@ def test_an_unfinished_or_vanished_checkpoint_is_not_copied(tmp_path):
 
 
 def test_a_copy_interrupted_midway_leaves_nothing_named_by_its_step(tmp_path, monkeypatch):
-    """Rolling retention can evict a checkpoint under the copy, and the power can go."""
+    """Rolling retention can evict a checkpoint under the copy, and the copy can be killed."""
     src = _step(tmp_path / "ssd", 767)
     real, calls = shutil.copyfile, []
 

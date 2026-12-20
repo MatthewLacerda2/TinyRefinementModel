@@ -18,8 +18,8 @@ The repo knows the incantation now, not the session. It refuses rather than
 guesses: no budget, no launch; a card someone holds, no launch; an existing run
 directory, no launch.
 
-**Surviving a power cut (#384).** The supervisor relaunches a trainer that crashes,
-but a power cut takes the supervisor with it. So a launch records itself in
+**Resuming after a reboot (#384).** The supervisor relaunches a trainer that crashes,
+but a reboot takes the supervisor with it. So a launch records itself in
 `runs/.active_base_run.json`, and `python -m trm.runtime.launch --resume` (`make
 resume`) brings that supervisor back: same command, same run directory, and the
 trainer resumes from its newest checkpoint as it does after any crash. It does
@@ -45,14 +45,14 @@ at boot (user lingering is on, so it runs without a login):
 `KillMode=process` is not optional: `--resume` detaches the supervisor and exits, and
 a oneshot unit without it tears down its whole cgroup when ExecStart returns, killing
 the supervisor it just started. The unit then reports success while the run stays
-down, which is exactly what the power cut of 2026-09-24 produced.
+down, which is exactly what the reboot of 2026-09-24 produced.
 
 Both a launch and a resume start the supervisor through `trm.runtime.oom.detach`:
 under `systemd-run --user -p OOMScoreAdjust=100` where a user manager runs, so a run
 started from a Claude shell is not the kernel's first OOM victim (#524), and the
 banner prints the supervisor's `oom_score_adj`.
 
-A resume restores the data position exactly (#424); what a cut costs is the steps
+A resume restores the data position exactly (#424); what a reboot costs is the steps
 since the last checkpoint, CHECKPOINT_EVERY_OPT_STEPS at most.
 """
 
@@ -180,7 +180,7 @@ def resume_refusal(state: dict, outcome: str | None, step: int, card_holder):
 
 
 def resume(active: pathlib.Path = ACTIVE_RUN) -> int:
-    """Bring back the supervisor of the base run a power cut stopped (#384)."""
+    """Bring back the supervisor of the base run a reboot stopped (#384)."""
     if not active.exists():
         print("resume: no active base run")
         return 0
